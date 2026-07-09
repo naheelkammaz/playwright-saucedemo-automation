@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+test-results/
+reports/
+playwright-report/
+.cache/
+.env
+dist/
+.DS_Store

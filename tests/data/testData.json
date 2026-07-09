@@ -1,0 +1,44 @@
+{
+  "ui": {
+    "validUser": {
+      "username": "standard_user",
+      "password": "secret_sauce"
+    },
+    "invalidLoginScenarios": [
+      {
+        "scenario": "No Username",
+        "username": "",
+        "password": "secret_sauce",
+        "expectedError": "Epic sadface: Username is required"
+      },
+      {
+        "scenario": "No Password",
+        "username": "standard_user",
+        "password": "",
+        "expectedError": "Epic sadface: Password is required"
+      },
+      {
+        "scenario": "Invalid Credentials",
+        "username": "invalid_user",
+        "password": "wrong_password",
+        "expectedError": "Epic sadface: Username and password do not match any user in this service"
+      }
+    ],
+    "checkout": {
+      "firstName": "Naheel",
+      "lastName": "Qammaz",
+      "postalCode": "11953"
+    }
+  },
+  "api": {
+    "baseUrl": "https://simple-books-api.click",
+    "clientRegistration": {
+      "clientName": "PlaywrightTestClient",
+      "clientEmail": "DYNAMIC"
+    },
+    "order": {
+      "bookId": 1,
+      "customerName": "DYNAMIC"
+    }
+  }
+}
