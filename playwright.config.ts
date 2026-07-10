@@ -31,6 +31,9 @@ export default defineConfig({
     // Base URL for UI tests
     baseURL: 'https://www.saucedemo.com',
 
+    // SauceDemo uses data-test="..." not data-testid="..."
+    testIdAttribute: 'data-test',
+
     // Collect traces on first retry
     trace: 'on-first-retry',
 
@@ -50,7 +53,7 @@ export default defineConfig({
       name: 'chromium',
       testMatch: 'tests/ui/**/*.spec.ts',
       use: {
-        ...devices['Desktop Chrome'],
+        browserName: 'chromium',
         viewport: null,
         launchOptions: {
           args: ['--start-maximized'],
@@ -61,7 +64,7 @@ export default defineConfig({
       name: 'firefox',
       testMatch: 'tests/ui/**/*.spec.ts',
       use: {
-        ...devices['Desktop Firefox'],
+        browserName: 'firefox',
         viewport: null,
         launchOptions: {
           args: ['-width', '1920', '-height', '1080'],
