@@ -39,6 +39,7 @@ export default defineConfig({
 
     // Take screenshot on failure
     screenshot: 'only-on-failure',
+video: 'on',
 
     // Maximized window
     viewport: null,
