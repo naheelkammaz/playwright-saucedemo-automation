@@ -1,33 +1,30 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../src/pages/LoginPage';
-import { ProductsPage } from '../../src/pages/ProductsPage';
-import { CartPage } from '../../src/pages/CartPage';
-import { CheckoutPage } from '../../src/pages/CheckoutPage';
+// Fixtures auto-inject all page objects — no manual `new LoginPage(page)` needed
+import { test, expect } from '../../src/fixtures';
 import testData from '../data/testData.json';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TC_UI_003 — End-to-End Checkout Flow
+// Login is a prerequisite here, not what's being tested — so it lives in beforeEach.
 // ─────────────────────────────────────────────────────────────────────────────
 test.describe('TC_UI_003 — End-to-End Checkout Flow', () => {
-  test('should add the two most expensive products and complete checkout', async ({ page }) => {
-    const loginPage    = new LoginPage(page);
-    const productsPage = new ProductsPage(page);
-    const cartPage     = new CartPage(page);
-    const checkoutPage = new CheckoutPage(page);
 
-    // Step 1: Login with valid credentials
+  // Login once before the test — checkout is what we're testing, not the login
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigate();
     await loginPage.login(
       testData.ui.validUser.username,
       testData.ui.validUser.password
     );
+  });
 
-    // Step 2: Verify successful navigation to the Products page
+  test('should add the two most expensive products and complete checkout', async ({ productsPage, cartPage, checkoutPage, page }) => {
+
+    // Step 1: Verify we landed on the Products page
     expect(productsPage.getUrl()).toContain('inventory');
     const title = await productsPage.getTitle();
     expect(title).toBe('Products');
 
-    // Step 3: Dynamically find and add the two most expensive products
+    // Step 2: Dynamically find and add the two most expensive products
     // Get all product names and prices from the page
     const nameElements  = await productsPage.getProductNames().allTextContents();
     const priceElements = await productsPage.getProductPrices().allTextContents();
@@ -47,11 +44,11 @@ test.describe('TC_UI_003 — End-to-End Checkout Flow', () => {
       await productsPage.getAddToCartButtonByName(product.name).click();
     }
 
-    // Step 4: Navigate to cart and proceed to checkout
+    // Step 3: Navigate to cart and proceed to checkout
     await productsPage.goToCart();
     expect(page.url()).toContain('cart');
 
-    // Step 5: Fill out the checkout information form
+    // Step 4: Fill out the checkout information form
     await cartPage.clickCheckout();
     await checkoutPage.fillCheckoutInfo(
       testData.ui.checkout.firstName,
@@ -60,7 +57,7 @@ test.describe('TC_UI_003 — End-to-End Checkout Flow', () => {
     );
     await checkoutPage.clickContinue();
 
-    // Step 6: Verify the Items total is mathematically correct
+    // Step 5: Verify the Items total is mathematically correct
     const expectedTotal = parseFloat(
       (topTwo[0].price + topTwo[1].price).toFixed(2)
     );
@@ -68,7 +65,7 @@ test.describe('TC_UI_003 — End-to-End Checkout Flow', () => {
     console.log(`Expected total: $${expectedTotal} | Actual total: $${actualTotal}`);
     expect(actualTotal).toBe(expectedTotal);
 
-    // Step 7: Click Finish and assert the final order confirmation messages
+    // Step 6: Click Finish and assert the final order confirmation messages
     await checkoutPage.clickFinish();
 
     const completeHeader = await checkoutPage.getCompleteHeader();
